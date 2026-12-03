@@ -4,7 +4,7 @@ import { Info, Leaf, Minus, Plus, ReceiptText, Store } from 'lucide-react'
 import { Badge } from '@/components/ui'
 import { ingredientById } from '@/data/catalogue'
 import { totals, type PricedLine } from '@/domain/pricing'
-import { shoppingList } from '@/domain/shopping'
+import { productIngredients, shoppingList } from '@/domain/shopping'
 import { PROFILE_INFO, PROFILES, type Profile, type Recipe, type Unit } from '@/domain/types'
 import { cn } from '@/lib/cn'
 import type { PriceReference } from '@/services/prices/provider'
@@ -19,23 +19,24 @@ export function amount(q: number, unit: Unit) {
   return `${q < 10 ? number.format(q) : Math.round(q)} ${unit}`
 }
 
-export function Shopping({ recipe }: { recipe: Recipe }) {
+export function Shopping({ recipe, references }: { recipe: Recipe; references?: Record<string, PriceReference> }) {
   const [profile, setProfile] = useState<Profile>('economique')
   const [servings, setServings] = useState(recipe.servings)
   const [owned, setOwned] = useState<ReadonlySet<string>>(new Set())
-  const [refs, setRefs] = useState<Record<string, PriceReference>>({})
+  const [refs, setRefs] = useState<Record<string, PriceReference>>(references ?? {})
 
   const byProfile = useMemo(() => Object.fromEntries(PROFILES.map((p) => [p, shoppingList(recipe, p, servings)])) as Record<Profile, PricedLine[]>, [recipe, servings])
   const lines = byProfile[profile]
   const t = totals(lines, servings, owned)
 
   useEffect(() => {
+    if (references) return
     const stop = new AbortController()
-    const ids = [...new Set(PROFILES.flatMap((p) => shoppingList(recipe, p, 4).flatMap((l) => l.product?.ingredientId ?? [])))].sort()
+    const ids = productIngredients(recipe)
     if (!ids.length) return
     fetch(`/api/prix?i=${ids.join(',')}`, { signal: stop.signal }).then((r) => (r.ok ? r.json() : {})).then(setRefs).catch(() => {})
     return () => stop.abort()
-  }, [recipe])
+  }, [recipe, references])
 
   const flip = (key: string) => setOwned((s) => {
     const n = new Set(s)

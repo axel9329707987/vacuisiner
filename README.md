@@ -18,7 +18,19 @@ Pour activer d'autres sources, copie `.env.example` en `.env.local`, remplis les
 | `npm test` | tests |
 | `npm run typecheck` | vérification des types |
 | `npm run build` | version de production |
+| `npm run build:site` | site public statique, dans `out` |
 | `node scripts/fetch-images.mjs` | recherche à nouveau les photos libres des recettes |
+
+## Deux versions
+
+| | Sur ton PC | Site public (GitHub Pages) |
+|---|---|---|
+| Recettes | locales + TheMealDB + sources à clé | les 67 locales |
+| IA | avec ta clé | non |
+| Prix relevés | en direct | lus à chaque publication (chaque semaine) |
+
+Le site se republie seul à chaque envoi sur la branche `main`. La clé de test de TheMealDB est réservée au développement : le site public ne s'en sert pas.
+Les fichiers `*.server.ts(x)` ne servent que sur PC, les `*.static.tsx` que sur le site public.
 
 ## Où trouver quoi
 

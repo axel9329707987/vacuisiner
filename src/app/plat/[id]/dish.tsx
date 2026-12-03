@@ -1,24 +1,13 @@
-import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { cache } from 'react'
 import { ExternalLink, Sparkles } from 'lucide-react'
 import { Photo } from '@/components/photo'
 import { Facts } from '@/components/recipe-card'
 import { SOURCE_NAME } from '@/components/sources'
 import { Badge } from '@/components/ui'
-import { getRecipe } from '@/services/recipes'
+import type { Recipe } from '@/domain/types'
+import type { PriceReference } from '@/services/prices/provider'
 import { Shopping } from './shopping'
 
-type Props = { params: Promise<{ id: string }> }
-const load = cache(async (id: string) => getRecipe(decodeURIComponent(id)))
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: (await load((await params).id))?.title ?? 'Plat introuvable' }
-}
-
-export default async function Page({ params }: Props) {
-  const recipe = await load((await params).id)
-  if (!recipe) notFound()
+export function Dish({ recipe, references }: { recipe: Recipe; references?: Record<string, PriceReference> }) {
   return (
     <article className="mx-auto max-w-6xl px-4 pt-6">
       <div className="grid gap-6 md:grid-cols-2 md:items-center">
@@ -38,7 +27,7 @@ export default async function Page({ params }: Props) {
           {recipe.source === 'ia' && <p className="text-sm text-muted">Vérifie les quantités et les temps de cuisson avant de cuisiner.</p>}
         </div>
       </div>
-      <Shopping recipe={recipe} />
+      <Shopping recipe={recipe} references={references} />
       <section className="max-w-3xl pt-12">
         <h2 className="pb-5 text-3xl font-semibold">Préparation</h2>
         {recipe.language === 'en' && recipe.steps.length > 0 && <p className="pb-4 text-sm text-muted">La source de cette recette est en anglais.</p>}

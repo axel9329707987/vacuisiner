@@ -6,6 +6,10 @@ import { GRID, GridSkeleton, RecipeCard } from '@/components/recipe-card'
 import { Sources } from '@/components/sources'
 import { Button, Chip } from '@/components/ui'
 import { useFridge } from '@/components/use-fridge'
+import { ingredientById } from '@/data/catalogue'
+import { recipes as localRecipes } from '@/data/recipes'
+import { scoreAll } from '@/domain/matching'
+import { STATIC_SITE } from '@/lib/site'
 import { REGIONS, type Region, type ScoredRecipe, type SourceStatus } from '@/domain/types'
 
 type Data = { key: string; recipes: ScoredRecipe[]; sources: SourceStatus[]; aiAvailable: boolean; error?: boolean }
@@ -27,6 +31,11 @@ export function FridgeResults() {
 
   useEffect(() => {
     if (!list) return
+    if (STATIC_SITE) {
+      const recipes = scoreAll(localRecipes, new Set(list.split(',')), ingredientById, { assumePantry: pantry })
+      setData({ key, recipes, sources: [{ source: 'local', state: 'ok', count: recipes.length }], aiAvailable: false })
+      return
+    }
     const stop = new AbortController()
     const timer = setTimeout(async () => {
       try {
